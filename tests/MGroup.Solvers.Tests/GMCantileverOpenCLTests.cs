@@ -76,7 +76,7 @@ namespace Compression.tests.MGroup.Solvers.Tests
                                                           int depth = 2, int iterationsPerLevel = 4)
         {
             (OpenCL context, Device device) = InitializeOpenCL();
-            int iterations = 20000;
+            int iterations = 100000;
             double convergenceTolerance = 1e-5;
 
             Stopwatch stopwatch = new();
@@ -126,7 +126,7 @@ namespace Compression.tests.MGroup.Solvers.Tests
         internal static void CheckSolutionCGWithOpenCL(IGeometricMultigridModel model)
         {
             (OpenCL context, Device device) = InitializeOpenCL();
-            int iterations = 20000;
+            int iterations = 500000;
             double convergenceTolerance = 1e-5;
 
             Stopwatch stopwatch = new();

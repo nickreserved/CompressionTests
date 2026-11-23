@@ -444,6 +444,8 @@ namespace Compression.tests.MGroup.Solvers.Tests
                 $"Solve: {timeCG}ms\n" +
                 $"Total time: {timeCGI + timeCG}ms\n" +
                 $"{(stats.HasConverged ? "CONVERGED" : "NOT converged")} after {stats.NumIterationsRequired} iterations and a residual of {stats.ResidualNormRatioEstimation}\n");
+
+            Xunit.Assert.True(stats.HasConverged);
         }
     }
 }

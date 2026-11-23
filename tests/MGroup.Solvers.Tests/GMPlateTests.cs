@@ -445,7 +445,7 @@ namespace Compression.tests.MGroup.Solvers.Tests
         public static void CheckPlateSolutionDeepV(int[] elementsPerAxis, double[] lengthPerAxis,
                                                                     bool GaussSeidel, bool DuVi,
                                                                     int depth = 2, int iterationsPerLevel = 4,
-                                                                    int iterations = 2000, double convergenceTolerance = 1e-5)
+                                                                    int iterations = 100000, double convergenceTolerance = 1e-5)
         {
             JacobiPingPong(GaussSeidel, iterationsPerLevel);
             DivisibleByPowerOf2(elementsPerAxis, depth);
@@ -474,7 +474,7 @@ namespace Compression.tests.MGroup.Solvers.Tests
         /// <param name="iterations">Number of maximum iterations</param>
         /// <param name="convergenceTolerance">The residual must become smaller than this threshold.</param>
         public static void CheckPlateSolutionCG(int[] elementsPerAxis, double[] lengthPerAxis,
-                                                                    int iterations = 2000, double convergenceTolerance = 1e-5)
+                                                                    int iterations = 500000, double convergenceTolerance = 1e-5)
         {
             OutputPlateInfo(elementsPerAxis, lengthPerAxis);
             IGeometricMultigridModel model = new FemPlate(elementsPerAxis, lengthPerAxis, ElasticityModulus, PoissonRatio, DistributedLoad);
@@ -498,7 +498,8 @@ namespace Compression.tests.MGroup.Solvers.Tests
             ++x; ++y; // nodes in depth
             long totalFreeDoFs = 3 * x * y - 3 * x - 2 * y + 6;
 
-            Xunit.Assert.False(totalFreeDoFs > totalRowsInMemory, "This test RAM requirement exceeds physical memory");
+            if (totalFreeDoFs > totalRowsInMemory)
+                throw new Exception("This test RAM requirement exceeds physical memory");
         }
 
         internal static void JacobiPingPong(bool GaussSeidel, int iterationsPerLevel)
