@@ -188,13 +188,32 @@ namespace Compression.tests.MGroup.LinearAlgebra.Tests.TestData.SparseLinearSyst
             var nodeLocator = new NodeLocator(model, distanceTol);
 
             // Supports
+
+            /* TODO: Τι πρόβλημα υπάρχει εδώ:
+             * Έχουμε έναν nodeLocator που βρίσκει nodes που είναι κοντά μέχρι και distanceTol.
+             * Αν το mesh είναι Lx = 3, Ly = 2 με elements 4 * 3 άρα nodes 5 * 4 τότε distanceTol = 0.1
+             * Παρακάτω έχουμε
+             * 0 0.75  1.5 2.25    3
+             * #    #    #    #    # 2
+             * #    #    #    #    # 1.33
+             * #    #    #    #    # 0.66
+             * #    #    #    #    # 0
+             * Για X Lx / 2 = 1.5 άρα μιλάμε ακριβώς για την 3η στήλη nodes (από τις 5)
+             * Για Y Lx / 2 = 1 άρα μιλάμε για την γραμμή 2.5η (από τις 4)...
+             * ...Απέχει 0.5 από κάθε κοντινή γραμμή και το distanceTol = 0.1 άρα δεν επιλέγει τίποτα.
+             * Εδώ θα πρέπει να επιλέγεται οπωσδήποτε κάτι.
+             * Υπάρχει η nodeLocator.FindNodesWith(Predicate(node)) με την οποία δεν είμαι ακριβώς σίγουρος πως θα το κάνω.
+             * Υπάρχει και η δυνατότητα το Ly/2 και Lx/2 να επιλέγεται σωστά.
+            */
+            double xMiddle = (mesh.NumElements[0] / 2) * Lx / mesh.NumElements[0];
+            double yMiddle = (mesh.NumElements[1] / 2) * Ly / mesh.NumElements[1];
+
             var supportedNodes = new HashSet<INode>();
             supportedNodes.UnionWith(nodeLocator.FindNodesWithX(0.0));
-            supportedNodes.UnionWith(nodeLocator.FindNodesWithX(Lx / 2));
+            supportedNodes.UnionWith(nodeLocator.FindNodesWithX(/*Lx / 2*/ xMiddle));
             supportedNodes.UnionWith(nodeLocator.FindNodesWithY(0.0));
-            supportedNodes.UnionWith(nodeLocator.FindNodesWithY(Ly / 2));
+            supportedNodes.UnionWith(nodeLocator.FindNodesWithY(/*Ly / 2*/ yMiddle));
             supportedNodes.UnionWith(nodeLocator.FindNodesWithY(Ly));
-
             return supportedNodes;
         }
     }
