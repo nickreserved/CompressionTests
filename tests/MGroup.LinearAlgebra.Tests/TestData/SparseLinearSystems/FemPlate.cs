@@ -1,7 +1,6 @@
 ﻿using Compression.src.MGroup.Solvers.Multigrid;
 using MGroup.Constitutive.Structural;
 using MGroup.Constitutive.Structural.BoundaryConditions;
-using MGroup.Constitutive.Structural.Providers;
 using MGroup.FEM.Structural.Tests.Plates.Commons;
 using MGroup.FEM.Structural.Tests.Plates.FemExtentions;
 using MGroup.LinearAlgebra.Vectors;

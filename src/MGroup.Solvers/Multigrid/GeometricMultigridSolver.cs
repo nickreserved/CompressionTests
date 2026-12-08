@@ -145,8 +145,11 @@ namespace Compression.src.MGroup.Solvers.Multigrid
         {
             double l = 0;   // max eigenvalue
             for (int i = 0; i < A.NumRows; ++i)
+            {
+                l = Math.Max(l, A.RawRows[i].Sum(kv => Math.Abs(kv.Value) / Math.Sqrt(Math.Abs(A.RawRows[kv.Key][kv.Key]))) / Math.Sqrt(Math.Abs(A.RawRows[i][i])));
                 //l = Math.Max(l, A.RawRows[i].Values.Select(v => Math.Abs(v)).Sum() / Math.Abs(A.RawRows[i][i])); // approximation of max eigenvalue
-                l = Math.Max(l, A.RawRows[i].Values.Select(v => Math.Abs(v)).Sum() / A.RawRows[i].Values.Select(v => Math.Abs(v)).Max()); // approximation of max eigenvalue
+                // l = Math.Max(l, A.RawRows[i].Values.Select(v => Math.Abs(v)).Sum() / A.RawRows[i].Values.Select(v => Math.Abs(v)).Max()); // approximation of max eigenvalue
+            }
             return l;
         }
 
