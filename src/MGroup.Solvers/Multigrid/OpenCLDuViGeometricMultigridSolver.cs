@@ -243,8 +243,8 @@ namespace Compression.src.MGroup.Solvers.Multigrid
             bufferOfValues                = new CLMem[mat.Length];
             for (int i = 0; i < mat.Length; ++i)
             {
-                int vil = mat[i].Values.Length > 256    ? ((DuViMat16)mat[i]).ValueIndices.Length * sizeof(UInt16)
-                                                        : ((DuViMat8) mat[i]).ValueIndices.Length * sizeof(byte);
+                int vil = /*TODO: mat[i].Values.Length > 256    ?*/ ((DuViMat16)mat[i]).ValueIndices.Length * sizeof(UInt16)
+                                                        /*: ((DuViMat8) mat[i]).ValueIndices.Length * sizeof(byte)*/;
                 bufferOfRowOffsetsToColumns[i]   = context.CreateBuffer(CLMemFlags.ReadOnly, mat[i].RowToColumnIndices.Length * sizeof(UInt32));
                 bufferOfRowOffsetsToDistances[i] = context.CreateBuffer(CLMemFlags.ReadOnly, mat[i].RowToDistances    .Length * sizeof(UInt32));
                 bufferOfColumnIndices[i]         = context.CreateBuffer(CLMemFlags.ReadOnly, mat[i].ColumnIndices     .Length * sizeof(UInt32));
@@ -255,10 +255,10 @@ namespace Compression.src.MGroup.Solvers.Multigrid
                 context.WriteBuffer(commandQueue, bufferOfRowOffsetsToDistances[i], CLBool.True, 0, mat[i].RowToDistances    .Length * sizeof(UInt32), mat[i].RowToDistances);
                 context.WriteBuffer(commandQueue, bufferOfColumnIndices[i],         CLBool.True, 0, mat[i].ColumnIndices     .Length * sizeof(UInt32), mat[i].ColumnIndices);
                 context.WriteBuffer(commandQueue, bufferOfDistances[i],             CLBool.True, 0, mat[i].Distances         .Length * sizeof(byte),   mat[i].Distances);
-                if (mat[i].Values.Length > 256)
+                //TODO: if (mat[i].Values.Length > 256)
                     context.WriteBuffer(commandQueue, bufferOfValueIndices[i],      CLBool.True, 0, vil, ((DuViMat16)mat[i]).ValueIndices);
-                else
-                    context.WriteBuffer(commandQueue, bufferOfValueIndices[i],      CLBool.True, 0, vil, ((DuViMat8) mat[i]).ValueIndices);
+                //else
+                //    context.WriteBuffer(commandQueue, bufferOfValueIndices[i],      CLBool.True, 0, vil, ((DuViMat8) mat[i]).ValueIndices);
                 context.WriteBuffer(commandQueue, bufferOfValues[i],                CLBool.True, 0, mat[i].Values            .Length * sizeof(double), mat[i].Values);
             }
             // ...for vectors
@@ -492,9 +492,9 @@ namespace Compression.src.MGroup.Solvers.Multigrid
                         // interpolate b[currentLevel] (instead of x[currentLevel] which is not allocated) and add to previous value of x[currentLevel - 1]
                         int vecidx = currentLevel - 1;
                         int matidx = 3 * currentLevel - 1;
-                        bool bit8index = ElementsOfBufferOfValues[matidx] <= 256;
+                        //TODO: bool bit8index = ElementsOfBufferOfValues[matidx] <= 256;
                         bool localmem = ElementsOfBufferOfValues[matidx] * sizeof(double) <= LocalMemorySize;
-                        CLKernel kMVP = kernelMatrixVectorProduct[bit8index ? 2 : localmem ? 1 : 0];
+                        CLKernel kMVP = kernelMatrixVectorProduct[/*TODO: bit8index ? 2 :*/ localmem ? 1 : 0];
                         context.SetKernelArg(kMVP, 0, bufferOfRowOffsetsToColumns  [matidx]);
                         context.SetKernelArg(kMVP, 1, bufferOfRowOffsetsToDistances[matidx]);
                         context.SetKernelArg(kMVP, 2, bufferOfColumnIndices        [matidx]);
@@ -528,9 +528,9 @@ namespace Compression.src.MGroup.Solvers.Multigrid
 
                             // Gauss-Seidel non-changed-per-iteration parameters
                             int matidx = 3 * currentLevel;
-                            bool bit8index = ElementsOfBufferOfValues[matidx] <= 256;
+                            //TODO: bool bit8index = ElementsOfBufferOfValues[matidx] <= 256;
                             bool localmem = ElementsOfBufferOfValues[matidx] * sizeof(double) <= LocalMemorySize;
-                            CLKernel kGaussSeidel = kernelGaussSeidel[bit8index ? 2 : localmem ? 1 : 0];
+                            CLKernel kGaussSeidel = kernelGaussSeidel[/*TODO: bit8index ? 2 :*/ localmem ? 1 : 0];
                             context.SetKernelArg(kGaussSeidel, 0, bufferOfPrecond              [currentLevel]);
                             context.SetKernelArg(kGaussSeidel, 1, bufferOfRowOffsetsToColumns  [matidx]);
                             context.SetKernelArg(kGaussSeidel, 2, bufferOfRowOffsetsToDistances[matidx]);
@@ -558,9 +558,9 @@ namespace Compression.src.MGroup.Solvers.Multigrid
 
                             // normal Jacobi non-changed-per-iteration parameters
                             int matidx = 3 * currentLevel;
-                            bool bit8index = ElementsOfBufferOfValues[matidx] <= 256;
+                            //TODO: bool bit8index = ElementsOfBufferOfValues[matidx] <= 256;
                             bool localmem = ElementsOfBufferOfValues[matidx] * sizeof(double) <= LocalMemorySize;
-                            CLKernel kJacobi = kernelJacobi[bit8index ? 2 : localmem ? 1 : 0];
+                            CLKernel kJacobi = kernelJacobi[/*TODO: bit8index ? 2 :*/ localmem ? 1 : 0];
                             context.SetKernelArg(kJacobi, 0, bufferOfPrecond              [currentLevel]);
                             context.SetKernelArg(kJacobi, 1, bufferOfRowOffsetsToColumns  [matidx]);
                             context.SetKernelArg(kJacobi, 2, bufferOfRowOffsetsToDistances[matidx]);
@@ -619,9 +619,9 @@ namespace Compression.src.MGroup.Solvers.Multigrid
                             if (currentLevel == 0)
                             {
                                 int matidx = 3 * currentLevel;
-                                bool bit8index = ElementsOfBufferOfValues[matidx] <= 256;
+                                //TODO: bool bit8index = ElementsOfBufferOfValues[matidx] <= 256;
                                 bool localmem = ElementsOfBufferOfValues[matidx] * sizeof(double) <= LocalMemorySize;
-                                CLKernel kResidualWithCheck = kernelResidualWithCheck[bit8index ? 2 : localmem ? 1 : 0];
+                                CLKernel kResidualWithCheck = kernelResidualWithCheck[/*TODO: bit8index ? 2 :*/ localmem ? 1 : 0];
                                 //context.SetKernelArg(kernelResidualWithCheck, 0, bufferOfRowOffsetsToColumns[0]);
                                 //context.SetKernelArg(kernelResidualWithCheck, 1, bufferOfRowOffsetsToDistances[0]);
                                 //context.SetKernelArg(kernelResidualWithCheck, 2, bufferOfColumnIndices[0]);
@@ -663,9 +663,9 @@ namespace Compression.src.MGroup.Solvers.Multigrid
                             else
                             {
                                 int matidx = 3 * currentLevel;
-                                bool bit8index = ElementsOfBufferOfValues[matidx] <= 256;
+                                //TODO: bool bit8index = ElementsOfBufferOfValues[matidx] <= 256;
                                 bool localmem = ElementsOfBufferOfValues[matidx] * sizeof(double) <= LocalMemorySize;
-                                CLKernel kResidual = kernelResidual[bit8index ? 2 : localmem ? 1 : 0];
+                                CLKernel kResidual = kernelResidual[/*TODO: bit8index ? 2 :*/ localmem ? 1 : 0];
                                 context.SetKernelArg(kResidual, 0, bufferOfRowOffsetsToColumns  [matidx]);
                                 context.SetKernelArg(kResidual, 1, bufferOfRowOffsetsToDistances[matidx]);
                                 context.SetKernelArg(kResidual, 2, bufferOfColumnIndices        [matidx]);
@@ -693,9 +693,9 @@ namespace Compression.src.MGroup.Solvers.Multigrid
                                 // fine residual to coarse residual
                                 int vecidx = currentLevel + 1;
                                 int matidx = 3 * currentLevel + 1;
-                                bool bit8index = ElementsOfBufferOfValues[matidx] <= 256;
+                                //TODO: bool bit8index = ElementsOfBufferOfValues[matidx] <= 256;
                                 bool localmem = ElementsOfBufferOfValues[matidx] * sizeof(double) <= LocalMemorySize;
-                                CLKernel kMVP = kernelMatrixVectorProduct[bit8index ? 2 : localmem ? 1 : 0];
+                                CLKernel kMVP = kernelMatrixVectorProduct[/*TODO: bit8index ? 2 :*/ localmem ? 1 : 0];
                                 context.SetKernelArg(kMVP, 0, bufferOfRowOffsetsToColumns[matidx]);
                                 context.SetKernelArg(kMVP, 1, bufferOfRowOffsetsToDistances[matidx]);
                                 context.SetKernelArg(kMVP, 2, bufferOfColumnIndices[matidx]);
@@ -719,9 +719,9 @@ namespace Compression.src.MGroup.Solvers.Multigrid
                         {
                             int vecidx = currentLevel - 1;
                             int matidx = 3 * currentLevel - 1;
-                            bool bit8index = ElementsOfBufferOfValues[matidx] <= 256;
+                            //TODO: bool bit8index = ElementsOfBufferOfValues[matidx] <= 256;
                             bool localmem = ElementsOfBufferOfValues[matidx] * sizeof(double) <= LocalMemorySize;
-                            CLKernel kMVP = kernelMatrixVectorProduct[bit8index ? 2 : localmem ? 1 : 0];
+                            CLKernel kMVP = kernelMatrixVectorProduct[/*TODO: bit8index ? 2 :*/ localmem ? 1 : 0];
                             context.SetKernelArg(kMVP, 0, bufferOfRowOffsetsToColumns  [matidx]);
                             context.SetKernelArg(kMVP, 1, bufferOfRowOffsetsToDistances[matidx]);
                             context.SetKernelArg(kMVP, 2, bufferOfColumnIndices        [matidx]);
@@ -753,7 +753,7 @@ namespace Compression.src.MGroup.Solvers.Multigrid
         private static DuViMat FromDokRowMajor(DokRowMajor A, double tolerance = 1e-10)
         {
             (double[] values, int[] colIndices, int[] rowOffsets) = A.BuildCsrArrays(true);
-            ushort[] valueIndices16 = null;
+            ushort[] valueIndices16 = new ushort[values.Length];
             byte[] valueIndices8 = new byte[values.Length];
             DuViMat B = new()
             {
@@ -799,7 +799,7 @@ namespace Compression.src.MGroup.Solvers.Multigrid
             List<double> uniqueValues = new();
 
             // VI (value indexing) here
-            bool bit16 = false;
+            bool bit16 = true;
             for (int i = 0; i < values.Length; ++i)
             {
                 double v = values[i];
